@@ -797,8 +797,8 @@
   <section class="hero" id="conteudo">
     <div class="hero-video" id="heroVideo" aria-hidden="true">
       <div class="vid-layer" id="vidLayer">
-        <video id="vidA" muted playsinline preload="auto" poster="https://assets.mixkit.co/videos/52088/52088-thumb-720-0.jpg"></video>
-        <video id="vidB" muted playsinline preload="none"></video>
+        <video id="vidA" autoplay muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="https://assets.mixkit.co/videos/52088/52088-thumb-720-0.jpg"></video>
+        <video id="vidB" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto"></video>
       </div>
       <div class="scan"></div>
       <div class="shade"></div>
@@ -1349,20 +1349,30 @@
     let idx = 0, cur = 0, switching = false, inView = true;
     const CLIP_TIME = 6.5;
     const load = (v, i) => { v.src = clips[i % clips.length]; v.load(); };
-    const playOn = v => { const p = v.play(); if (p) p.catch(() => {}); };
+    const playOn = v => { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); };
+    vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', ''); });
+    /* poster stays visible behind the video if the browser blocks autoplay (iOS low power mode, data saver) */
+    wrap.style.background = `#0c0c0c url(${vids[0].poster}) center/cover no-repeat`;
 
     load(vids[0], 0);
-    vids[0].addEventListener('canplay', () => { vids[0].classList.add('on'); if (inView) playOn(vids[0]); if (!reduce) setTimeout(() => load(vids[1], 1), 1200); }, { once: true });
+    playOn(vids[0]);
+    vids[0].addEventListener('playing', () => { vids[0].autoplay = false; vids[0].removeAttribute('autoplay'); vids[0].classList.add('on'); if (!reduce) setTimeout(() => load(vids[1], 1), 1200); }, { once: true });
+    /* iOS only starts autoplay after a user gesture in some modes: retry on the first touch */
+    const kick = () => { if (inView && vids[cur].paused) playOn(vids[cur]); };
+    ['touchstart', 'pointerdown', 'scroll'].forEach(t => addEventListener(t, kick, { once: true, passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
     function next() {
-      if (switching || reduce) return; switching = true;
+      if (switching || reduce) return;
       const a = vids[cur], b = vids[1 - cur];
+      if (b.readyState < 2) return; /* next clip not loaded yet: keep the current one playing */
+      switching = true;
       b.currentTime = 0; playOn(b); b.classList.add('on'); a.classList.remove('on');
       setTimeout(() => { a.pause(); idx = (idx + 1) % clips.length; load(a, idx + 1); cur = 1 - cur; switching = false; }, 1500);
     }
     vids.forEach(v => {
       v.addEventListener('timeupdate', () => { if (v === vids[cur] && v.duration && v.currentTime > Math.min(CLIP_TIME, v.duration - 1.6)) next(); });
-      v.addEventListener('ended', () => { if (v === vids[cur]) next(); });
+      v.addEventListener('ended', () => { if (v !== vids[cur]) return; next(); if (!switching) { v.currentTime = 0; playOn(v); } });
     });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; const v = vids[cur]; inView ? playOn(v) : v.pause(); }).observe(wrap);
 
