@@ -247,7 +247,8 @@
   .hero-video { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #0c0c0c; }
   .hero-video .vid-layer { position: absolute; inset: -12% -6%; will-change: transform; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s var(--ease); filter: grayscale(1) contrast(1.25) brightness(var(--vid-bright)); }
-  .hero-video video.on { opacity: 1; }
+  .hero-video .vid-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity 1.4s var(--ease); filter: grayscale(1) contrast(1.25) brightness(var(--vid-bright)); }
+  .hero-video video.on, .hero-video .vid-img.on { opacity: 1; }
   .hero-video video::-webkit-media-controls,
   .hero-video video::-webkit-media-controls-start-playback-button,
   .hero-video video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
@@ -1350,9 +1351,37 @@
     const vids = [document.getElementById('vidA'), document.getElementById('vidB')];
     const layer = document.getElementById('vidLayer'), wrap = document.getElementById('heroVideo');
     let idx = 0, cur = 0, switching = false, inView = true;
+    const gestures = ['touchend', 'click', 'pointerup', 'keydown'];
     const CLIP_TIME = 6.5;
     const load = (v, i) => { v.src = clips[i % clips.length]; v.load(); };
-    const playOn = v => { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); };
+    let fallback = false;
+    const playOn = v => {
+      if (fallback) return;
+      v.muted = true;
+      const p = v.play();
+      if (p) p.catch(err => { if (err && err.name === 'NotAllowedError') useImgFallback(); });
+    };
+
+    /* iOS Low Power Mode (and some in-app browsers) block every <video> from autoplaying.
+       Safari still plays a muted MP4 loaded in an <img>, so swap to that; browsers that can't do it keep the grayscale poster. */
+    function useImgFallback() {
+      if (fallback) return;
+      fallback = true;
+      gestures.forEach(t => removeEventListener(t, kick, true));
+      const imgs = [0, 1].map(() => { const im = document.createElement('img'); im.className = 'vid-img'; im.alt = ''; im.decoding = 'async'; layer.appendChild(im); return im; });
+      let k = 0, n = 0;
+      const show = i => {
+        const im = imgs[k];
+        im.onload = () => {
+          vids.forEach(v => { v.pause(); v.classList.remove('on'); v.style.display = 'none'; });
+          imgs[1 - k].classList.remove('on'); im.classList.add('on'); k = 1 - k;
+        };
+        im.onerror = () => { im.onload = im.onerror = null; };
+        im.src = clips[i % clips.length];
+      };
+      show(0);
+      if (!reduce) setInterval(() => { if (inView && !document.hidden) show(++n); }, CLIP_TIME * 1000);
+    }
     vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', ''); });
     /* first video visible right away: its poster gets the same grayscale filter while it loads or if autoplay is blocked */
     vids[0].classList.add('on');
@@ -1360,12 +1389,14 @@
     load(vids[0], 0);
     playOn(vids[0]);
     ['loadedmetadata', 'canplay'].forEach(t => vids[0].addEventListener(t, () => { if (inView && vids[0].paused) playOn(vids[0]); }, { once: true }));
-    vids[0].addEventListener('playing', () => { vids[0].autoplay = false; vids[0].removeAttribute('autoplay'); if (!reduce) setTimeout(() => load(vids[1], 1), 1200); }, { once: true });
+    let started = false;
+    /* safety net: some iOS builds leave the video paused without rejecting play() */
+    setTimeout(() => { if (!started && vids[0].paused) useImgFallback(); }, 3500);
+    vids[0].addEventListener('playing', () => { started = true; vids[0].autoplay = false; vids[0].removeAttribute('autoplay'); if (!reduce) setTimeout(() => load(vids[1], 1), 1200); }, { once: true });
     /* iOS (low power mode, in-app browsers) only lets play() through on a real gesture: touchend / click, not touchstart or scroll */
-    const gestures = ['touchend', 'click', 'pointerup', 'keydown'];
     const kick = () => {
       const v = vids[cur];
-      if (!inView || !v.paused) return;
+      if (fallback || !inView || !v.paused) return;
       v.muted = true;
       const p = v.play();
       if (p) p.then(() => gestures.forEach(t => removeEventListener(t, kick, true))).catch(() => {});
