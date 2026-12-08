@@ -307,6 +307,7 @@
   .coach-card .cert { font-family: var(--f-display); font-size: 1.05rem; padding: 7px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.4); backdrop-filter: blur(6px); }
   .coach-card .name { position: relative; z-index: 2; }
   .coach-card .name small { color: var(--orange); letter-spacing: .18em; text-transform: uppercase; font-weight: 700; font-size: .74rem; }
+  .coach-card .name .cref { display: inline-block; margin-top: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(10,10,10,.45); color: #f4efeb; font-size: .72rem; font-weight: 700; letter-spacing: .12em; }
   .coach-card .name h3 { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: .95; margin-top: 8px; }
   .coach-card .glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.14), transparent 45%); opacity: 0; transition: opacity .3s; z-index: 3; }
   .coach-card:hover .glare { opacity: 1; }
@@ -618,6 +619,12 @@
     },
     {
      "@type": "EducationalOccupationalCredential",
+     "name": "Registro profissional CREF 194960-G/SP",
+     "credentialCategory": "Registro profissional",
+     "recognizedBy": { "@type": "Organization", "name": "Conselho Regional de Educação Física da 4ª Região (CREF4/SP)" }
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
      "name": "Bacharel em Educação Física"
     }
    ],
@@ -859,6 +866,7 @@
           <figcaption class="name">
             <small>Coach · Personal · HYROX</small>
             <h3>Marcio<br/>Rancan Filho</h3>
+            <span class="cref">CREF 194960-G/SP</span>
           </figcaption>
         </figure>
       </div>
@@ -869,7 +877,7 @@
         <div class="coach-list">
           <div class="coach-item reveal"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></span><div><b>CrossFit Coach</b><span>Técnica, força e condicionamento</span></div></div>
           <div class="coach-item reveal d1"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>HYROX & Híbrido</b><span>Preparação para provas</span></div></div>
-          <div class="coach-item reveal d2"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Educação Física</b><span>Formado desde 2021</span></div></div>
+          <div class="coach-item reveal d2"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Educação Física</b><span>CREF 194960-G/SP · formado desde 2021</span></div></div>
           <div class="coach-item reveal d3"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="m8.5 12.5-1.5 9 5-3 5 3-1.5-9"/></svg></span><div><b>Judô & Jiu-Jítsu</b><span>Disciplina dentro e fora do box</span></div></div>
         </div>
         <p class="quote reveal">“Meu trabalho é te ajudar a treinar melhor e evoluir com consistência.”</p>
@@ -1069,7 +1077,7 @@
       <div class="foot-about">
         <img class="f-logo logo-d" src="assets/logo-dark-t.webp" width="600" height="169" decoding="async" alt="MRF" />
         <img class="f-logo logo-l" src="assets/logo-light-t.webp" width="600" height="184" decoding="async" alt="MRF" />
-        <p>Coach Marcio Rancan Filho — Treinador CF-L1. CrossFit, personal, HYROX e treino híbrido em São Paulo/SP.</p>
+        <p>Coach Marcio Rancan Filho — Treinador CF-L1 · CREF 194960-G/SP. CrossFit, personal, HYROX e treino híbrido em São Paulo/SP.</p>
         <div class="socials">
           <a href="https://www.instagram.com/treinadormarciorf/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
           <a href="https://www.youtube.com/@marciofilho252" target="_blank" rel="noopener" aria-label="YouTube"><svg><use href="#i-yt"/></svg></a>
@@ -1121,7 +1129,7 @@
     <button class="icon-btn seo-close" id="seoClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <span class="seo-tag">SEO</span>
         <h2 id="seo-title">CrossFit, HYROX e treino híbrido em São Paulo</h2>
-        <p class="seo-intro">Coach Marcio Rancan Filho, treinador CF-L1 e profissional de Educação Física, oferece treino personalizado com acompanhamento de verdade pelo app Prepare Seu Corpo: CrossFit, HYROX, treino híbrido, musculação, corrida, fortalecimento e mobilidade para iniciantes e atletas em São Paulo/SP e online.</p>
+        <p class="seo-intro">Coach Marcio Rancan Filho, treinador CF-L1 e profissional de Educação Física (CREF 194960-G/SP), oferece treino personalizado com acompanhamento de verdade pelo app Prepare Seu Corpo: CrossFit, HYROX, treino híbrido, musculação, corrida, fortalecimento e mobilidade para iniciantes e atletas em São Paulo/SP e online.</p>
         <ul class="kw">
           <li>crossfit</li>
           <li>crossfit são paulo</li>
